@@ -21,7 +21,8 @@ find_package(glbinding CONFIG REQUIRED)
 target_link_libraries(TP PRIVATE glm::glm SFML::System SFML::Graphics SFML::Window
     glbinding::glbinding glbinding::glbinding-aux)
 # Assets beside the executable allow moving the build away from the source tree.
-add_custom_command(TARGET TP POST_BUILD
+add_custom_target(copy_assets ALL
+    DEPENDS TP
     COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/shaders" "$<TARGET_FILE_DIR:TP>/shaders"
     COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/../models" "$<TARGET_FILE_DIR:TP>/models"
     COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/../textures" "$<TARGET_FILE_DIR:TP>/textures")

@@ -22,7 +22,7 @@ class App : public OpenGLApplication {
     float time_=0, yaw_=.55f, elevation_=.23f, distance_=18.f;
     float exposure_=1.45f, bloomStrength_=.65f, fogDensity_=.045f, emission_=3.4f, normalStrength_=1.f;
     bool paused_=false, orbit_=false, showUI_=true, fog_=true, shafts_=true, shadows_=true, spores_=true;
-    bool dragging_=false, released_=false, validate_=false;
+    bool dragging_=false, released_=false, validate_=false, selfTest_=false, screenshotRequested_=false;
     int maxFrames_=0, preset_=0;
     float fixedTime_=-1;
     std::string capture_;
@@ -55,6 +55,7 @@ class App : public OpenGLApplication {
             else if(arg=="--preset") preset_=std::stoi(value());
             else if(arg=="--no-ui") showUI_=false;
             else if(arg=="--validate") validate_=true;
+            else if(arg=="--self-test") { selfTest_=true; validate_=true; maxFrames_=90; }
             else throw std::runtime_error("Option inconnue : "+arg);
         }
         if(maxFrames_<0 || preset_<0 || preset_>2 || !std::isfinite(fixedTime_))
@@ -84,8 +85,8 @@ class App : public OpenGLApplication {
         std::mt19937 rng(2705);
         std::uniform_real_distribution<float> u(0,1);
         for(int i=0;i<17;++i) {
-            float a=float(i)/17.f*6.283185f, r=15.f+u(rng)*6.f;
-            add({std::sin(a)*r,0,std::cos(a)*r},1.0f+u(rng)*1.5f,u(rng)*6.28f,{.07f,.3f,.35f},.08f);
+            float a=float(i)/17.f*6.283185f, r=28.f+u(rng)*5.f;
+            add({std::sin(a)*r,0,std::cos(a)*r},1.3f+u(rng)*.7f,u(rng)*6.28f,{.07f,.3f,.35f},.08f);
         }
     }
     void createSpores() {
@@ -129,7 +130,7 @@ class App : public OpenGLApplication {
             if(sf::Keyboard::isKeyPressed(K::S)) distance_+=dt*5.f;
         }
         elevation_=glm::clamp(elevation_,.06f,1.2f);
-        distance_=glm::clamp(distance_,7.f,38.f);
+        distance_=glm::clamp(distance_,7.f,24.f);
         vec3 target(0,2.8f,0);
         eye_=target+distance_*vec3(std::cos(elevation_)*std::sin(yaw_),std::sin(elevation_),std::cos(elevation_)*std::cos(yaw_));
         float aspect=float(targets_.width)/targets_.height;
@@ -191,14 +192,15 @@ class App : public OpenGLApplication {
         const auto size=window_.getSize();
         ImGui::SetNextWindowPos(ImVec2(28,25),ImGuiCond_Always);
         ImGui::SetNextWindowBgAlpha(0);
-        ImGui::Begin("Title",nullptr,ImGuiWindowFlags_NoDecoration|ImGuiWindowFlags_AlwaysAutoResize|ImGuiWindowFlags_NoInputs|ImGuiWindowFlags_NoSavedSettings);
+        ImGui::Begin("Title",nullptr,ImGuiWindowFlags_NoDecoration|ImGuiWindowFlags_AlwaysAutoResize|ImGuiWindowFlags_NoInputs|ImGuiWindowFlags_NoSavedSettings|ImGuiWindowFlags_NoBackground);
         ImGui::TextColored(ImVec4(.35f,.9f,.76f,1),"I N F 2 7 0 5   /   A P P L I C A T I O N S   C R E A T I V E S");
         ImGui::SetWindowFontScale(2.6f); ImGui::TextUnformatted("MYCELIUM"); ImGui::SetWindowFontScale(1.f);
         ImGui::TextColored(ImVec4(.65f,.76f,.8f,1),"La foret respire, la nuit s'eveille.");
         ImGui::End();
-        ImGui::SetNextWindowPos(ImVec2(float(size.x)-302,25),ImGuiCond_FirstUseEver);
-        ImGui::SetNextWindowSize(ImVec2(275,0),ImGuiCond_Always);
+        ImGui::SetNextWindowPos(ImVec2(float(size.x)-337,25),ImGuiCond_Always);
+        ImGui::SetNextWindowSize(ImVec2(310,0),ImGuiCond_Always);
         ImGui::Begin("Observatoire",nullptr,ImGuiWindowFlags_AlwaysAutoResize|ImGuiWindowFlags_NoSavedSettings);
+        ImGui::PushItemWidth(140);
         ImGui::TextColored(ImVec4(.35f,.9f,.76f,1),"01 / ATMOSPHERE");
         const char* names[]={"Clairiere","Reve abyssal","Clair de lune"};
         if(ImGui::Combo("Ambiance",&preset_,names,3)) applyPreset(preset_);
@@ -217,13 +219,15 @@ class App : public OpenGLApplication {
         ImGui::TextColored(ImVec4(.35f,.9f,.76f,1),"03 / EXPLORER");
         ImGui::Checkbox("Orbite lente",&orbit_); ImGui::SameLine(); ImGui::Checkbox("Pause",&paused_);
         if(ImGui::Button("Vue initiale")) { yaw_=.55f; elevation_=.23f; distance_=18.f; }
-        ImGui::TextDisabled("Glisser gauche : orbite | Molette : zoom");
-        ImGui::TextDisabled("H : interface | P : pause | F12 : capture");
+        ImGui::TextDisabled("Glisser : orbite | Molette : zoom");
+        ImGui::TextDisabled("H : interface | P : pause");
+        ImGui::TextDisabled("F12 : capture");
         ImGui::TextDisabled("%.1f ms / %.0f FPS",1000.f/ImGui::GetIO().Framerate,ImGui::GetIO().Framerate);
+        ImGui::PopItemWidth();
         ImGui::End();
         ImGui::SetNextWindowPos(ImVec2(30,float(size.y)-44),ImGuiCond_Always);
         ImGui::SetNextWindowBgAlpha(0);
-        ImGui::Begin("Footer",nullptr,ImGuiWindowFlags_NoDecoration|ImGuiWindowFlags_AlwaysAutoResize|ImGuiWindowFlags_NoInputs|ImGuiWindowFlags_NoSavedSettings);
+        ImGui::Begin("Footer",nullptr,ImGuiWindowFlags_NoDecoration|ImGuiWindowFlags_AlwaysAutoResize|ImGuiWindowFlags_NoInputs|ImGuiWindowFlags_NoSavedSettings|ImGuiWindowFlags_NoBackground);
         ImGui::TextColored(ImVec4(.5f,.68f,.7f,1),"JARDIN NOCTURNE     /     1 100 SPORES     /     LUMIERE VIVANTE");
         ImGui::End();
     }
@@ -256,6 +260,13 @@ public:
         std::cout<<"MYCELIUM : "<<colony_.size()<<" arbres, "<<mushroom_.count/3<<" triangles par arbre.\n";
     }
     void drawFrame() override {
+        if(selfTest_) {
+            if(frame_==10) { window_.setSize({960,600}); applyPreset(1); }
+            if(frame_==25) { fog_=false; shadows_=false; spores_=false; bloomStrength_=0; }
+            if(frame_==40) { window_.setSize({1280,720}); fog_=true; shadows_=true; spores_=true; applyPreset(2); }
+            if(frame_==60) { window_.setSize({1440,900}); shafts_=false; normalStrength_=0; }
+            if(frame_==75) { shafts_=true; normalStrength_=1; applyPreset(0); }
+        }
         auto size=window_.getSize();
         if(size.x==0 || size.y==0) return;
         targets_.resize(int(size.x),int(size.y));
@@ -263,6 +274,14 @@ public:
         if(fixedTime_>=0) time_=fixedTime_;
         else if(!paused_) time_+=dt;
         updateCamera(dt); render(); interface();
+    }
+    void onFrameRendered() override {
+        if(screenshotRequested_) {
+            fs::create_directories("screenshots");
+            if(!captureCurrentFrame(GL_BACK).saveToFile("screenshots/mycelium_"+std::to_string(frame_)+".png"))
+                throw std::runtime_error("Echec de capture F12.");
+            screenshotRequested_=false;
+        }
         if(validate_) {
             GLenum error=glGetError();
             if(error!=GL_NO_ERROR) throw std::runtime_error("Erreur OpenGL : "+std::to_string(static_cast<unsigned>(error)));
@@ -274,18 +293,18 @@ public:
                 if(!captureCurrentFrame(GL_BACK).saveToFile(capture_)) throw std::runtime_error("Echec de capture.");
             }
             std::cout<<"Validation terminee : "<<frame_+1<<" trames.\n";
-            onClose(); window_.close();
+            requestClose();
         }
     }
     void onKeyPress(const sf::Event::KeyPressed& key) override {
         using K=sf::Keyboard::Key;
         if(ImGui::GetIO().WantCaptureKeyboard) return;
         switch(key.code) {
-        case K::Escape: onClose(); window_.close(); break;
+        case K::Escape: requestClose(); break;
         case K::H: showUI_=!showUI_; break;
         case K::P: paused_=!paused_; break;
         case K::R: yaw_=.55f; elevation_=.23f; distance_=18.f; break;
-        case K::F12: saveScreenshot("screenshots","mycelium_"+std::to_string(frame_)+".png"); break;
+        case K::F12: screenshotRequested_=true; break;
         default: break;
         }
     }

@@ -9,7 +9,7 @@ void main() {
     p.xz+=vec2(sin(age*6.+seed.w*20.),cos(age*5.+seed.w*17.))*.5;
     vec4 clip=viewProjection*vec4(p,1);
     gl_Position=clip;
-    gl_PointSize=clamp(height*(.018+seed.z*.005)/max(clip.w,.1),1.,18.);
+    gl_PointSize=clamp(height*(.045+seed.z*.065)/max(clip.w,.1),1.,18.);
     opacity=smoothstep(0.,.12,age)*(1.-smoothstep(.65,1.,age));
     warmth=seed.w;
 }

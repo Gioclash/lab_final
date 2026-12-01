@@ -49,5 +49,6 @@
         "/home/btmanfo/driverless/install/custom_messages/local/lib/python3.10/dist-packages",
         "/opt/ros/humble/lib/python3.10/site-packages",
         "/opt/ros/humble/local/lib/python3.10/dist-packages"
-    ]
+    ],
+    "cmake.sourceDirectory": "/home/btmanfo/Documents/polymtl/A2026/inf2705/lab/lab_final/src"
 }

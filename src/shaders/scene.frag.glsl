@@ -1,5 +1,5 @@
 #version 330 core
-in vec3 world, N;
+in vec3 world, N, localPosition;
 in vec2 uv;
 in vec4 lightPosition;
 out vec4 color;
@@ -31,7 +31,7 @@ vec3 brdf(vec3 n, vec3 v, vec3 l, vec3 base, float rough, vec3 radiance) {
     float a=rough*rough, a2=a*a, d=nh*nh*(a2-1.)+1.;
     float D=a2/(PI*d*d+.00001), k=(rough+1.)*(rough+1.)/8.;
     float G=(nv/(nv*(1.-k)+k))*(nl/(nl*(1.-k)+k));
-    vec3 F=.04+.96*pow(1.-max(dot(h,v),0.),5.);
+    vec3 F=vec3(.04+.96*pow(1.-max(dot(h,v),0.),5.));
     return ((1.-F)*base/PI+D*G*F/(4.*nv*max(nl,.001)))*radiance*nl;
 }
 void main() {
@@ -52,7 +52,13 @@ void main() {
         vec3 e=texture(emissionMap,uv).rgb;
         float mask=max(e.r,max(e.g,e.b));
         float pulse=.82+.18*sin(time*1.35-world.y*.8+length(world.xz)*.4);
-        emit=tint*mask*emissionStrength*pulse;
+        // La carte fournie eclaire les lamelles; un motif procedural anime revele le chapeau.
+        float cap=smoothstep(3.7,4.8,localPosition.y);
+        float cells=noise(localPosition.xz*13.);
+        float freckles=smoothstep(.77,.87,cells)*cap;
+        float underside=cap*(1.-smoothstep(-.25,.1,normalize(N).y));
+        emit=tint*(mask+freckles*2.6+underside*.26+cap*.035)*emissionStrength*pulse;
+        emit+=tint*cap*pow(1.-max(dot(normalize(N),v),0.),3.)*.35*emissionStrength;
         base=mix(base,base*vec3(.35,.8,.85),.55);
     } else {
         float grain=noise(world.xz*2.)*.5+noise(world.xz*8.)*.25;
@@ -60,15 +66,15 @@ void main() {
         // Filaments courbes et ramifies, determines en espace monde.
         vec2 p=world.xz;
         float r=length(p), angle=atan(p.y,p.x);
-        float strand=abs(sin(angle*19.+sin(r*1.6)*1.5+noise(p*.7)*2.));
+        float strand=abs(sin(angle*19.+sin(r*1.6)*1.5+noise(p*.7)*5.+noise(p*2.1)*1.2));
         float veins=1.-smoothstep(.015,.075,strand);
         float growth=exp(-r*.13)*smoothstep(.6,2.,r);
         emit=vec3(.06,.8,.6)*veins*growth*.8*(.65+.35*sin(r*1.8-time));
         rough=.82;
     }
-    vec3 moon=normalize(vec3(-.5,1.,.3));
+    vec3 moon=normalize(vec3(-22.,38.,17.));
     vec3 c=base*vec3(.08,.16,.23)*ao;
-    c+=brdf(n,v,moon,base,rough,vec3(1.6,2.3,3.5))*visibility(n,moon);
+    c+=brdf(n,v,moon,base,rough,vec3(.7,1.1,1.7))*visibility(n,moon);
     // Lumiere de proximite suggeree par la colonie centrale.
     vec3 delta=vec3(0,3.,0)-world;
     c+=brdf(n,v,normalize(delta),base,rough,vec3(.12,2.8,2.2)/(1.+dot(delta,delta)*.09));

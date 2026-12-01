@@ -80,33 +80,27 @@ public:
 
 		printKeybinds();
 		
-		handleEvents();
-		updateDeltaTime();
-		ImGui_ImplOpenGL3_NewFrame();
-        ImGui::NewFrame();
-
-		// Tant que la fenêtre est ouverte (mis à jour dans la gestion d'événements) :
-		while (window_.isOpen()) {			
-			drawFrame(); // À surcharger
-			
-			ImGui::Render();
-            ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
-
-			// SFML fait le rafraîchissement de la fenêtre ainsi que le contrôle du framerate pour nous.
-			// La fonction display fait le buffer swap (comme glutSwapBuffers) et attend à la prochaine trame selon le FPS qu'on a spécifié avec setFramerateLimit.
-			window_.display();
-            
+        // Les ressources GPU sont liberees avant la destruction du contexte.
+        while (window_.isOpen() && !closeRequested_) {
             handleEvents();
-			updateDeltaTime();
-			ImGui_ImplOpenGL3_NewFrame();
+            if (closeRequested_) break;
+            updateDeltaTime();
+            ImGui_ImplOpenGL3_NewFrame();
             ImGui::NewFrame();
-
-			frame_++;
-		}
-		
-		ImGui_ImplOpenGL3_Shutdown();
+            drawFrame();
+            ImGui::Render();
+            ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+            onFrameRendered();
+            window_.display();
+            ++frame_;
+        }
+        onClose();
+        ImGui_ImplOpenGL3_Shutdown();
         ImGui::DestroyContext();
-	}
+        window_.close();
+    }
+
+    void requestClose() { closeRequested_ = true; }
 
 	const sf::Window& getWindow() const { return window_; }
 
@@ -247,6 +241,9 @@ public:
 	// Appelée lorsque la fenêtre se ferme.
 	virtual void onClose() { }
 
+    // Appel apres le rendu ImGui, avant le swap (captures et validation).
+    virtual void onFrameRendered() { }
+
 	// Appelée lors d'une touche de clavier.
 	virtual void onKeyPress(const sf::Event::KeyPressed& key) { }
 
@@ -284,10 +281,7 @@ protected:
 
 			// L'utilisateur a voulu fermer la fenêtre (le X de la fenêtre, Alt+F4 sur Windows, etc.).
 			if (event->is<sf::Event::Closed>()) {
-				glFinish();
-				onClose(); // À surcharger
-				glFinish();
-				window_.close();
+                requestClose();
 			// Redimensionnement de la fenêtre.
 			} else if (auto* e = event->getIf<sf::Event::Resized>()) {
 				glViewport(0, 0, e->size.x, e->size.y);
@@ -366,6 +360,7 @@ protected:
 		ImGui::GetIO().DeltaTime = deltaTime_;
 	}
 
+    bool closeRequested_ = false;
 	sf::RenderWindow window_;
 	sf::Event::Resized lastResize_ = {};
 	int frame_ = 0;

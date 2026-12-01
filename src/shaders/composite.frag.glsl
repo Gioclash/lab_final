@@ -28,8 +28,8 @@ void main() {
     vec3 c=texture(scene,uv).rgb;
     if(depth>.99999) {
         float horizon=exp(-abs(ray.y)*5.);
-        c=mix(vec3(.002,.006,.018),vec3(.025,.075,.095),horizon);
-        float moon=pow(max(dot(ray,normalize(vec3(-.5,1.,.3))),0.),900.);
+        c=mix(vec3(.002,.006,.018),vec3(.003,.012,.022),horizon);
+        float moon=pow(max(dot(ray,normalize(vec3(-22.,38.,17.))),0.),900.);
         c+=vec3(.7,.9,1.)*moon*1.8;
     }
     if(fogEnabled) {
@@ -37,17 +37,17 @@ void main() {
         float stepLength=distanceToSurface/40., transmittance=1.;
         vec3 scattering=vec3(0);
         float jitter=hash(vec3(gl_FragCoord.xy,0));
-        float mu=dot(ray,normalize(vec3(-.5,1.,.3))), g=.55;
+        float mu=dot(ray,normalize(vec3(-22.,38.,17.))), g=.55;
         float phase=(1.-g*g)/(12.56637*pow(1.+g*g-2.*g*mu,1.5));
         for(int i=0;i<40;i++) {
             vec3 p=eye+ray*(float(i)+jitter)*stepLength;
             float density=fogDensity*exp(-max(p.y,0.)*.36);
             density*=.45+.8*noise(p*.5+vec3(time*.025,0,time*.018));
             float attenuation=exp(-density*stepLength);
-            vec3 local=vec3(.035,.09,.14);
+            vec3 local=vec3(.006,.018,.028);
             float glow=exp(-length(p-vec3(0,3.,0))*.36);
             local+=vec3(.04,.5,.35)*glow;
-            if(shaftsEnabled) local+=vec3(.45,.7,1.)*lit(p)*phase*5.;
+            if(shaftsEnabled) local+=vec3(.12,.23,.4)*lit(p)*phase*5.;
             scattering+=transmittance*(1.-attenuation)*local;
             transmittance*=attenuation;
         }
