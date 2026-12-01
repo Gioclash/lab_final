@@ -5,7 +5,7 @@ import zipfile
 
 root = Path(__file__).resolve().parent.parent
 output = root / "INF2705_remise_TP4.zip"
-folders = ("src", "inf2705", "imgui", "models", "textures", "tools", "docs")
+folders = ("src", "inf2705", "imgui","cgltf", "models", "textures", "tools", "docs")
 files = [root / "README.md", root / ".gitignore"]
 for folder in folders:
     files.extend(p for p in (root / folder).rglob("*")
