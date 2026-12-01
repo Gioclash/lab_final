@@ -35,7 +35,6 @@ Une session graphique est nécessaire pour ouvrir la fenêtre.
 | H | Afficher ou cacher le panneau |
 | P | Mettre les animations en pause |
 | R | Revenir à la vue de départ |
-| F12 | Enregistrer une image dans `screenshots/` |
 | Échap | Quitter |
 
 Le panneau ImGui permet de choisir entre trois ambiances et de régler l’émission, l’exposition, le bloom, la densité de poussière et la vitesse de vol.

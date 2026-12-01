@@ -71,7 +71,6 @@ struct CliState {
     int maxFrames = 0;
     bool validate = false;
     bool selfTest = false;
-    bool screenshotRequested = false;
     bool released = false;
 };
 
@@ -536,7 +535,7 @@ class App : public OpenGLApplication {
             cam_.reset();
 
         ImGui::TextDisabled("Souris/flèches : orbite | W/S : zoom");
-        ImGui::TextDisabled("H : UI | P : pause | F12 : capture");
+        ImGui::TextDisabled("H : interface | P : pause | Échap : quitter");
         ImGui::TextDisabled("%.1f ms (%.0f FPS)", 1000.f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate);
 
         ImGui::PopItemWidth();
@@ -579,7 +578,7 @@ public:
         style.Colors[ImGuiCol_SliderGrab] = ImVec4(0.72f, 0.28f, 0.24f, 1.f);
         ImGui::GetIO().IniFilename = nullptr;
 
-        setKeybindMessage("Glisser gauche / fleches / A D : orbite. Molette / W S : zoom.\nH : interface. P : pause. R : vue initiale. F12 : capture. Echap : quitter.");
+        setKeybindMessage("Glisser gauche / fleches / A D : orbite. Molette / W S : zoom.\nH : interface. P : pause. R : vue initiale. Echap : quitter.");
         std::cout << "ORBITAL PATROL : Etoile de la Mort (" << deathStar_.parts.size()
                   << " maillages) + " << squadron_.size() << " TIE/in Interceptors.\n";
     }
@@ -606,12 +605,6 @@ public:
     }
 
     void onFrameRendered() override {
-        if (cli_.screenshotRequested) {
-            fs::create_directories("screenshots");
-            if (!captureCurrentFrame(GL_BACK).saveToFile("screenshots/tie_patrol_" + std::to_string(frame_) + ".png"))
-                throw std::runtime_error("Echec de capture F12.");
-            cli_.screenshotRequested = false;
-        }
         if (cli_.validate) {
             GLenum error = glGetError();
             if (error != GL_NO_ERROR)
@@ -640,7 +633,6 @@ public:
         case K::H: opts_.showUI = !opts_.showUI; break;
         case K::P: opts_.paused = !opts_.paused; break;
         case K::R: cam_.reset(); break;
-        case K::F12: cli_.screenshotRequested = true; break;
         default: break;
         }
     }
