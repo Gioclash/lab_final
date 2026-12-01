@@ -1,0 +1,34 @@
+{
+  "configurations": [
+    {
+      "browse": {
+        "databaseFilename": "${workspaceFolder}/.vscode/browse.vc.db",
+        "limitSymbolsToIncludedHeaders": false
+      },
+      "includePath": [
+        "/home/btmanfo/driverless/install/xsens_mti_ros2_driver/include/**",
+        "/home/btmanfo/driverless/install/pure_pursuit_controller/include/**",
+        "/home/btmanfo/driverless/install/isaac_ground_plane_segmenter/include/**",
+        "/home/btmanfo/driverless/install/isaac_cone_detection_lidar/include/**",
+        "/home/btmanfo/driverless/install/isaac_cloud_cropper/include/**",
+        "/home/btmanfo/driverless/install/hesai_ros_driver/include/**",
+        "/home/btmanfo/driverless/install/ground_plane_segmenter_cuda/include/**",
+        "/home/btmanfo/driverless/install/ground_plane_segmenter/include/**",
+        "/home/btmanfo/driverless/install/foxglove_bridge/include/**",
+        "/home/btmanfo/driverless/install/custom_messages/include/**",
+        "/home/btmanfo/driverless/install/cone_detection_lidar_cuda/include/**",
+        "/home/btmanfo/driverless/install/cone_detection_lidar/include/**",
+        "/home/btmanfo/driverless/install/cloud_cropper_cuda/include/**",
+        "/home/btmanfo/driverless/install/cloud_cropper/include/**",
+        "/opt/ros/humble/include/**",
+        "/usr/include/**"
+      ],
+      "name": "ros2",
+      "intelliSenseMode": "gcc-x64",
+      "compilerPath": "/usr/bin/gcc",
+      "cStandard": "gnu11",
+      "cppStandard": "c++17"
+    }
+  ],
+  "version": 4
+}

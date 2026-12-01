@@ -1,0 +1,12 @@
+# Caches IntelliSense regeneres par VS Code.
+.vscode/browse.vc.db*
+.vscode/ipch/
+.vs/
+
+# Fichiers generes par la compilation et l'application.
+build/
+cmake-build-*/
+CMakeUserPresets.json
+imgui.ini
+screenshots/
+INF2705_remise_TP4.zip
